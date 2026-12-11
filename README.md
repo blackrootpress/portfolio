@@ -6,7 +6,8 @@ Instructional design and learning program work by Luke Allis, MBA, PMP.
 
 ## Projects
 
-**Corporate learning · SitecoreAI**
+**Corporate learning · Sitecore**
+- [Agile Content Development with SAM](agile-sam/): 20-minute interactive eLearning moving a training team from waterfall to agile
 - [SitecoreAI Agent Builder Workshop](agent-builder/): instructor deck, facilitator notes and lab guide
 - [Create a Page with an AI Assistant](ai-page-video/): 3-minute software tutorial video
 - [Introduction to SitecoreAI](sitecoreai-intro/): AI-presenter orientation video

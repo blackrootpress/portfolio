@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agile content development with SAM</title>
+<meta name="claude:search" content="A 20-minute interactive e-learning course for technical trainers, learning experience designers and subject matter experts moving from waterfall to agile content development with the Successive Approximation Model (SAM). Learners click through four short lessons, sort work into ready-for-review or not, ask an SME and move a ticket across a mock Jira board, work through a branching scenario and take a scored quiz. Clean white pages with red accents, a lesson menu and progress bar, built to be packaged as SCORM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#1E1C22);--ink:light-dark(#1E1C22,#F9F9FA);--mute:light-dark(#746F78,#C1BDC7);--line:light-dark(#E4E2E8,#3A3740);--panel:light-dark(#F1F0F3,#2A2830);--red:light-dark(#EB001A,#FF3F38);--vio:light-dark(#4300AD,#8629FF);--redsoft:light-dark(#FFE7E6,#3D1418);--ok:light-dark(#4300AD,#B98CFF);--oksoft:light-dark(#EEE6FA,#2B1A4A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+button{font:inherit;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+#side{background:#1E1C22;color:#F9F9FA;padding:24px 18px;display:flex;flex-direction:column;gap:6px}
+#side .brand{font:700 15px "Inter Tight",sans-serif;margin-bottom:4px}
+#side .sub{font-size:13px;color:#C1BDC7;margin-bottom:18px}
+#side .meter{height:6px;background:#3A3740;border-radius:3px;margin-bottom:6px;overflow:hidden}
+#side .meter i{display:block;height:100%;background:#FF3F38;width:0;transition:width .3s}
+#side .pct{font-size:13px;color:#C1BDC7;margin-bottom:18px}
+#nav button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:#E4E2E8;padding:10px 8px;border-radius:6px;font-size:15px}
+#nav button:hover{background:#2A2830}
+#nav button.on{background:#4300AD;color:#fff}
+#nav b{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #746F78;display:grid;place-items:center;font-size:12px;margin-top:1px}
+#nav button.done b{background:#FF3F38;border-color:#FF3F38;color:#fff}
+#nav small{display:block;color:#C1BDC7;font-size:13px}
+#mode{margin-top:auto;font-size:13px;color:#C1BDC7;padding-top:18px}
+main{display:flex;flex-direction:column;min-height:100%}
+#page{flex:1;padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1040px;width:100%}
+#foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#foot span{font-size:14px;color:var(--mute)}
+.kick{font-size:14px;font-weight:600;color:var(--vio);margin-bottom:10px}
+.lead{font-size:18px;color:var(--mute)}
+@media(max-width:820px){#app{grid-template-columns:minmax(0,1fr)}#side{padding:14px 16px}#nav{display:flex;overflow-x:auto;gap:4px}#nav button{flex:none;width:auto}#nav small{display:none}#side .sub,#mode{display:none}}
+</style>
+<div id="app">
+  <aside id="side">
+    <div class="brand">Sitecore Learning · ID Practice</div>
+    <div class="sub">Agile content development with SAM · about 20 min</div>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="pct" id="pct">0% complete</div>
+    <nav id="nav" aria-label="Course menu"></nav>
+    <div id="mode"></div>
+  </aside>
+  <main>
+    <section id="page" aria-live="polite"></section>
+    <div id="foot">
+      <button id="back">Back</button>
+      <span id="where"></span>
+      <button id="next" class="pri">Next</button>
+    </div>
+  </main>
+</div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero svg{width:100%;height:auto}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0}
+.objs div{background:var(--panel);border-radius:10px;padding:16px}
+.objs b{display:block;font-family:"Inter Tight";font-size:17px;margin-bottom:4px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px}
+.roles button.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.rolebox{background:var(--oksoft);border-radius:10px;padding:16px 18px;max-width:68ch}
+.note{font-size:14px;color:var(--mute)}
+.lane{margin:18px 0}
+.lane .lbl{font-weight:600;margin-bottom:6px}
+.track{display:flex;gap:4px;align-items:stretch;flex-wrap:nowrap}
+.track div{flex:1;border-radius:5px;padding:8px 4px;font-size:13px;text-align:center;background:var(--panel)}
+.track .rv{background:var(--red);color:#fff;font-weight:600}
+.track .fx{background:var(--panel)}.track div.wf{background:var(--vio);color:#fff}
+.days{display:flex;gap:4px;font-size:13px;color:var(--mute)}.days span{flex:1;text-align:center}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.cmp div{border-top:3px solid var(--vio);padding-top:10px}.cmp div.s{border-color:var(--red)}
+.tick{margin:0;padding-left:1.2em}.tick li{margin-bottom:.3em}
+.track div.pr{background:#00AEFF;color:#001070;font-weight:600}.track div.late{background:var(--redsoft);color:var(--ink)}
+.callout{margin-top:22px;border-left:4px solid var(--red);background:var(--redsoft);padding:14px 18px;border-radius:0 10px 10px 0;max-width:760px}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:18px 0 24px;max-width:760px}
+.ppl div{background:var(--panel);border-radius:10px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.ppl .av{grid-row:span 2}.ppl b{font-size:17px}.ppl small{color:var(--mute);font-size:13px}
+.av.big{width:44px;height:44px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.chips span{border:1px solid var(--vio);border-radius:20px;padding:6px 12px;font-size:15px}
+.cm{width:100%;border-collapse:collapse;margin:16px 0;max-width:900px}.cm th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--vio)}
+.cm td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}.cm td:last-child{font-weight:600;color:var(--red);white-space:nowrap}
+.refl{display:grid;gap:16px;max-width:760px;margin:16px 0}.refl label{font-weight:600;display:block;margin-bottom:6px}.refl small{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-bottom:6px}
+textarea{width:100%;min-height:88px;font:16px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}textarea:focus-visible{outline:3px solid var(--vio)}
+@media(max-width:600px){.cm thead{display:none}.cm tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.cm td{border:0;padding:2px 0}.cm td:last-child{white-space:normal}}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.phases button{text-align:left;padding:14px;min-height:88px;font-weight:600}
+.phases button small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.phases button.on{border-color:var(--vio);box-shadow:inset 0 0 0 1px var(--vio)}
+@media(max-width:600px){.phases{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:10px;padding:18px 20px}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;margin:20px 0 10px;counter-reset:f}
+.flow button{position:relative;text-align:left;padding:12px 10px;min-height:150px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.3;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.flow button::before{counter-increment:f;content:counter(f);width:26px;height:26px;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.flow button:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;border:7px solid transparent;border-left:10px solid var(--vio);transform:translateY(-50%)}
+.flow button b{font-size:15px}
+.flow .who{margin-top:auto;font-size:12px;color:var(--mute)}
+.flow button.you{background:var(--oksoft);border-color:var(--vio)}
+.flow button.you .who{color:var(--vio);font-weight:700}
+.flow button.on{box-shadow:0 0 0 3px var(--red);border-color:var(--red)}
+.loopbar{border:2px dashed var(--vio);border-top:0;border-radius:0 0 14px 14px;padding:8px 14px 10px;font-size:14px;color:var(--mute);text-align:center}
+.loopbar::before{content:"↺ ";color:var(--vio);font-weight:700}
+@media(max-width:1000px){.flow{grid-template-columns:minmax(0,1fr);gap:16px}.flow button{min-height:0}.flow button:not(:last-child)::after{right:auto;left:22px;top:auto;bottom:-17px;transform:none;border:7px solid transparent;border-top:10px solid var(--vio)}.loopbar{border-top:2px dashed var(--vio);border-radius:14px}}
+.panel ul{margin:.3em 0 0;padding-left:1.2em}.panel li{margin-bottom:.35em}
+.q{margin:18px 0;max-width:720px}
+.q .opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.right{border-color:var(--ok);background:var(--oksoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.fb{border-radius:8px;padding:12px 16px;margin-top:10px}
+.fb.good{background:var(--oksoft)}.fb.bad{background:var(--redsoft)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.sort{display:grid;gap:10px;margin:18px 0;max-width:820px}
+.sort .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sort .it .bt{display:flex;gap:6px;flex-wrap:wrap}
+.sort .it .why{grid-column:1/-1;font-size:14px}
+@media(max-width:600px){.sort .it{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:10px;margin:16px 0;overflow-x:auto;padding-bottom:4px}
+.umb{display:grid;gap:8px;margin:16px 0 20px;max-width:820px}
+.umb .par{background:var(--vio);color:#fff;border-radius:10px;padding:12px 14px;font-weight:600}
+.umb .par .k{color:#E4E2E8}
+.umb .kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;padding-left:18px;border-left:3px solid var(--vio)}
+.umb .kids div{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:15px}
+.umb .k{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.umb small{display:block;color:var(--mute);font-size:13px}
+.colsx{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.colsx div{border-top:3px solid var(--vio);padding-top:8px;font-size:15px}.colsx b{display:block}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}
+.card .row .k{white-space:nowrap}.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:#001070}
+.av.me{background:var(--vio)}
+.card .ep{display:inline-block;margin-top:6px;font-size:12px;padding:1px 6px;border:1px solid #8629FF;border-radius:4px}
+.col{background:var(--panel);border-radius:8px;padding:10px;min-height:170px}
+.col h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:14px;box-shadow:0 1px 2px #0002}
+.card .k{font-size:12px;color:var(--mute)}
+.card{box-shadow:inset 4px 0 0 #8629FF}.card.flag{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red);background:var(--redsoft)}.card.me{outline:2px solid var(--vio)}
+.card .tag{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--panel)}
+.card .tag.r{background:var(--red);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clock{font-weight:600;margin-left:auto}
+.log{margin-top:12px;font-size:15px;max-width:760px}
+pre{background:var(--panel);border-radius:8px;padding:14px;white-space:pre-wrap;font-size:14px}
+.scn{max-width:760px}
+.scn .say{background:var(--panel);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.vs button{text-align:left;padding:16px;font-size:15px;line-height:1.5}
+.mscw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.mscw div{border-radius:10px;padding:14px;background:var(--panel)}
+.mscw div:first-child{background:var(--redsoft)}.mscw div:nth-child(2){background:var(--oksoft)}
+@media(max-width:600px){.mscw{grid-template-columns:minmax(0,1fr)}}
+.score{font:700 clamp(48px,8vw,72px)/1 "Inter Tight",sans-serif;color:var(--red)}
+.cheat{columns:2 260px;gap:28px}.cheat div{break-inside:avoid;margin-bottom:14px}
+</style>
+
+<script>
+{
+/* ---------- SCORM 1.2 wrapper (no-ops in web preview) ---------- */
+const S={api:null,
+  find(w){let n=0;while(w&&n<10){if(w.API)return w.API;if(w.parent===w)break;w=w.parent;n++}return null},
+  init(){try{this.api=this.find(window)||(window.opener&&this.find(window.opener))}catch(e){this.api=null}
+    if(this.api){this.api.LMSInitialize("");if(this.get("cmi.core.lesson_status")==="not attempted")this.set("cmi.core.lesson_status","incomplete")}},
+  get(k){try{return this.api?this.api.LMSGetValue(k):""}catch(e){return ""}},
+  set(k,v){try{if(this.api)this.api.LMSSetValue(k,String(v))}catch(e){}},
+  commit(){try{if(this.api)this.api.LMSCommit("")}catch(e){}},
+  finish(){try{if(this.api){this.commit();this.api.LMSFinish("")}}catch(e){}}
+};
+
+/* ---------- course content ---------- */
+const roles={
+  tr:{n:"Technical Trainer",t:"You know the product and the learners better than anyone, and now you're building content as well as delivering it. You don't need a perfect design document before you start. Draft one lesson or lab the way you'd teach it, send it for review the day it's finished, and let the feedback shape the next one. Your classroom instincts are the prototype."},
+  lxd:{n:"Learning Experience Designer",t:"You own the design. In SAM that means you show rough work early — a storyboard, a click-through prototype, one lesson — instead of a polished full course at the end. Each day, finish something small, get it in front of a reviewer, and keep the board honest: if a review stalls, you flag it."},
+  sme:{n:"SME / Stakeholder",t:"In waterfall you reviewed once, at the end, with plenty of time. In SAM you review small pieces often, with a short turnaround. Fast, prioritized feedback (must, should, could fix) is what keeps the team moving. A two-day delay from you is a two-day delay for everyone, so if you can't make the deadline, say so early."}
+};
+const phases=[
+  {n:"Preparation",s:"Gather, then Savvy Start",b:["Information gathering: who are the learners, what must they do differently, what exists already (Sitecore docs, product demos, previous courses).","Savvy Start: a short working session with the people who own the problem — product, SME, a recent learner, the reviewer. Sketch and prototype ideas live, throw out the weak ones fast.","Output: enough shared direction to plan. Not a 40-page design document."]},
+  {n:"Iterative design",s:"Design → prototype → review",b:["Project planning and additional design happen in loops: design a lesson, prototype it, review it, adjust.","Allen Interactions recommends about three loops (three, plus or minus two). Fewer and you miss problems; more and you are stuck polishing.","Prototypes replace specification documents. A reviewer reacting to a rough screen gives better feedback than one reading a spec."]},
+  {n:"Iterative development",s:"Alpha → Beta → Gold",b:["Alpha: the first complete, working version built from the approved design. Reviewers expect to find issues. That is the point.","Beta: the corrected version. Ideally tried by real learners — a pilot vILT cohort, a few partners, colleagues from support.","Gold: the release candidate that goes to the LMS. On small projects, design and development interleave lesson by lesson."]}
+];
+const sortItems=[
+  {t:"Your Lesson 1 storyboard is complete, but you'd still like to tweak the wording on two screens. Do you send it today or hold it?",a:"send",w:"Send it. It's finished enough for a reviewer to react to. Note the two screens you're unsure about in your review request — that's useful direction, not a reason to wait."},
+  {t:"Lesson 2 is half scripted. The second half is still only bullet points. Do you send it today or hold it?",a:"hold",w:"Hold it — but say so at standup. Half a lesson can't be reviewed as a lesson. Finish it tomorrow and send it then. (Exception: if you're stuck on approach, send the outline with one specific question.)"},
+  {t:"You've built a click-through prototype of the new lab activity. It has placeholder graphics and no audio yet. Do you send it today or hold it?",a:"send",w:"Send it. A prototype is meant to be rough. Tell the reviewer to judge the flow and interaction, not the visuals."},
+  {t:"You've finished writing the Lesson 1 quiz, but Lesson 1 itself hasn't been reviewed yet. Do you send the quiz today or hold it?",a:"send",w:"Send it alongside Lesson 1 or right after. Review of the lesson and its quiz together catches mismatches early."},
+  {t:"Lessons 1 to 3 are all finished, but the module as a whole doesn't 'feel right' to you yet. Do you send them today or hold them until it does?",a:"send",w:"Send them. Waiting until the whole module 'feels right' is the waterfall habit. Each finished lesson should go out on the day it's finished, and reviewer feedback is how the module starts to feel right."}
+];
+const quiz=[
+  {q:"Why are we moving away from ADDIE-style waterfall development?",o:["ADDIE takes too many meetings","Our product changes continuously, so waiting for a finished release before we start keeps our training a release behind","Reviewers asked for less work","SAM removes the need for review"],a:1},
+  {q:"It's 3 p.m. on Tuesday. Your Lesson 1 storyboard is done and Lesson 2 is half drafted. What's the agile move?",o:["Keep both until Lesson 2 is done, then send them together","Send Lesson 1 for review today and keep working on Lesson 2","Polish Lesson 1 for another day so the reviewer sees your best work","Wait for the weekly review meeting to present both"],a:1},
+  {q:"You can't build a lab because you don't have access to the environment you need. What do you do?",o:["Wait a few days to see if access turns up","Mention it at the end of the project retrospective","Report it to Luke right away, with what you need to get unblocked","Skip the lab"],a:2},
+  {q:"In SAM, what is the Alpha?",o:["The final version uploaded to the LMS","A paper sketch from the Savvy Start","The first complete, working version, built from the approved design and expected to have issues","The design document signed off by stakeholders"],a:2},
+  {q:"You sent Lesson 1 for review two business days ago — your team's agreed turnaround — and have heard nothing. What do you do?",o:["Keep waiting; the reviewer is busy","Stop work until you get feedback","Reach out to the reviewer directly to ask what's holding it up, flag the ticket, raise it at standup, and keep following it through","Move it to Product Dependencies"],a:2},
+  {q:"Which review request is most likely to get fast, useful feedback?",o:["\"Lesson 1 is ready, take a look when you can.\"","\"Here's the whole module, let me know what you think.\"","\"@Jordan CUSTORG-751 Lesson 1 (14 screens) is ready for review. Please check technical accuracy on screens 5–9 against V2. Comments by end of day Wednesday, please.\"","\"Can you review this ASAP?\""],a:2},
+  {q:"You're a reviewer with 20 comments on a draft lesson. What helps the designer most?",o:["Send all 20 in a long email","Tag each as must fix, should fix or could fix, so the designer knows what blocks release","Wait until the next version so you can comment once","Only mention the typos"],a:1},
+  {q:"You're building Lesson 1 and need an SME to confirm how a feature works in the new version. Where do you ask?",o:["A direct message, so you don't clutter the ticket","A comment on your Jira ticket that @mentions the SME","Save it for the next weekly meeting","Guess, and let review catch it"],a:1},
+  {q:"Your lesson can't be finished because the product feature it teaches hasn't been released yet. Which column does the ticket go to?",o:["Ready for review","Ready for Upload","Product Dependencies","Leave it in In Progress and say nothing"],a:2},
+  {q:"Why send small finished pieces for review instead of the whole course at the end?",o:["It creates more meetings","Problems are found while they're still cheap to fix, and feedback on Lesson 1 improves Lesson 2 before you build it","Reviewers prefer reading less","It removes the need for a final review"],a:1}
+];
+
+/* ---------- pages ---------- */
+const P=[
+{l:0,t:"Welcome",h:`
+<div class="hero">
+ <div>
+  <div class="kick">Sitecore Learning · ID practice</div>
+  <h1>Finish small. Send daily. Never wait in silence.</h1>
+  <p class="lead">We're moving from building whole courses and revealing them at the end to building in short loops with the Successive Approximation Model (SAM). This 20-minute course shows what that looks like on a normal Tuesday at your desk.</p>
+ </div>
+ <svg viewBox="0 0 460 300" role="img" aria-label="A week of work: each day a finished piece goes to review and feedback flows into the next day">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--vio)"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker></defs>
+  <rect x="0" y="0" width="460" height="300" rx="16" fill="var(--panel)"/>
+  ${["Mon","Tue","Wed","Thu","Fri"].map((d,i)=>`<text x="${50+i*90}" y="36" text-anchor="middle" font-size="14" fill="var(--mute)" font-family="Inter">${d}</text>
+  <rect x="${18+i*90}" y="52" width="64" height="58" rx="8" fill="var(--bg)" stroke="var(--line)"/>
+  <text x="${50+i*90}" y="78" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" font-family="Inter">${["L1","L2","L1 v2","L3","L2 v2"][i]}</text>
+  <text x="${50+i*90}" y="96" text-anchor="middle" font-size="11" fill="var(--mute)" font-family="Inter">${["storyboard","script","fixes","prototype","fixes"][i]}</text>
+  <path d="M${50+i*90} 112 V170" style="stroke:var(--red)" stroke-width="2" marker-end="url(#ar2)"/>
+  <rect x="${22+i*90}" y="174" width="56" height="30" rx="15" style="fill:var(--red)"/>
+  <text x="${50+i*90}" y="194" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" font-family="Inter">Review</text>`).join("")}
+  ${[0,1,2,3].map(i=>`<path d="M${62+i*90} 206 Q ${95+i*90} 262 ${130+i*90} 114" fill="none" style="stroke:var(--vio)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)"/>`).join("")}
+  <text x="230" y="282" text-anchor="middle" font-size="13" fill="var(--mute)" font-family="Inter">Feedback on yesterday's piece shapes today's work</text>
+ </svg>
+</div>
+<div class="objs">
+ <div><b>Explain why we're changing</b>Why waiting for product to finish leaves our learners behind.</div>
+ <div><b>Send daily</b>Decide what's ready for review at the end of each day.</div>
+ <div><b>Know our process</b>Every step from product intake to live, and where you come in.</div>
+ <div><b>Run the loop in Jira</b>Ask SMEs in the ticket, move work to Ready for review and flag a stalled review.</div>
+ <div><b>Communicate</b>Know who to go to and when: product, reviewers and Luke.</div>
+</div>
+<p class="note" style="margin-top:18px">Five short lessons, a short reflection and a 10-question quiz. Pass mark is 80%.</p>`},
+
+{l:1,t:"Waterfall vs SAM",h:`
+<div class="kick">Lesson 1 · Why we're changing</div>
+<h2>Our product moves fast. Our training has to move with it.</h2>
+<p>Under ADDIE, the waterfall way we've worked for years, we waited until product had released everything. Then we analyzed it, built the content, and reviewed it all at the end. That works when a product changes slowly.</p>
+<p>Sitecore's products now change continuously. If we wait for a finished release before we start learning it, our training will always be a release behind, and learners won't get what they need when they need it. So we're changing how we build: alongside product, in small pieces, from the start.</p>
+<p>Press play to watch four product releases, and what each model delivers by the time they ship.</p>
+<div class="ctl"><button class="pri" id="play">Play four releases</button><span class="note" id="wk"></span></div>
+<div class="lane"><div class="lbl">Product</div><div class="track" id="tp"></div></div>
+<div class="lane"><div class="lbl">ADDIE (how we worked)</div><div class="track" id="tw"></div></div>
+<div class="lane"><div class="lbl">SAM (how we work now)</div><div class="track" id="ts"></div></div>
+<div class="cmp">
+ <div><h3>How we worked</h3><ul class="tick"><li>Wait for product to finish</li><li>Analyze after the release</li><li>Save questions until we have the full picture</li><li>Build everything, then review everything</li></ul></div>
+ <div class="s"><h3>How we work now</h3><ul class="tick"><li>Start while product is still building</li><li>Learn the product as it takes shape</li><li>Ask product the moment a question comes up</li><li>Build and review in small pieces, and adjust as the product changes</li></ul></div>
+</div>
+<div class="callout"><b>This means more communication, not less.</b> We can't wait for things to be perfect or for every answer to arrive by itself. Building alongside product only works if we ask early, share unfinished work, and say right away when something is in the way.</div>`},
+
+{l:1,t:"Working with product",h:`
+<div class="kick">Lesson 1 · Why we're changing</div>
+<h2>Go to product right away. Don't wait for perfect.</h2>
+<p>We're now closely aligned with the product team. Our product lead guides us, and day to day we'll be working with our product liaisons more directly than we have before.</p>
+<div class="ppl">
+ <div><span class="av big">PL</span><b>Product lead</b><small>Guides our direction with product</small></div>
+ <div><span class="av big me">LI</span><b>Product liaisons</b><small>Work with them directly, day to day</small></div>
+</div>
+<h3>Ask a product liaison as soon as you have a question about</h3>
+<div class="chips"><span>The goal of a training</span><span>How a feature works</span><span>What's changing in the next release</span><span>Who the audience is and what they need to do</span><span>Anything you'd otherwise have to guess at</span></div>
+<ol class="steps">
+ <li><div><b>Ask right away</b>A rough question today is worth more than a polished one next week. You don't need the full picture before you ask.</div></li>
+ <li><div><b>Put it in the ticket</b>Ask in a comment on your Jira ticket and @mention them, so the answer is on record for everyone working under the same umbrella. If it's urgent, message them too and point to the ticket.</div></li>
+ <li><div><b>Keep building while you wait</b>Work on the parts that don't depend on the answer, then update when it comes.</div></li>
+</ol>`},
+
+{l:1,t:"The SAM phases",h:`
+<div class="kick">Lesson 1 · Why we're changing</div>
+<h2>SAM has three phases. Two of them are loops.</h2>
+<p>SAM was created by Michael Allen of Allen Interactions as an agile alternative to linear ADDIE. Click each phase.</p>
+<div class="phases" id="ph">${phases.map((p,i)=>`<button data-p="${i}">${p.n}<small>${p.s}</small></button>`).join("")}</div>
+<div class="panel" id="phx"></div>
+<p class="note" style="margin-top:14px">"Approximation" is the key word: every version is a closer approximation of the final course. Nobody expects version one to be right.</p>`},
+
+{l:1,t:"Check yourself",h:`
+<div class="kick">Lesson 1 · Practice</div>
+<h2>Quick check</h2>
+<div class="q" data-a="2" data-f="Right. An alpha is meant to surface issues. Finding them is the alpha doing its job, not a sign you failed.|Not quite. In SAM, an alpha with issues is normal and expected — it's the first complete version, and review is how it improves.">
+ <p><b>Your reviewer finds eight issues in your alpha. What does that tell you?</b></p>
+ <button class="opt">The design phase failed and you should restart</button>
+ <button class="opt">You sent it too early</button>
+ <button class="opt">The process is working: issues are being found while they're cheap to fix</button>
+</div>`},
+
+{l:2,t:"Our process",h:`
+<div class="kick">Lesson 2 · Our process, end to end</div>
+<h2>From product intake to live, and back again</h2>
+<p>Here's how a piece of learning now moves from a product change to a learner, at a high level. Click any step for the detail. The steps marked <b>You</b> are where you act.</p>
+<div class="flow" id="flow"></div>
+<div class="loopbar">Next round of product updates: courses come back through intake to be updated, and the cycle starts again.</div>
+<div class="panel" id="flowx" style="margin-top:16px"></div>`},
+
+{l:2,t:"Process check",h:`
+<div class="kick">Lesson 2 · Practice</div>
+<h2>Quick check</h2>
+<div class="q" data-a="1" data-f="Right. Product intake puts the brief, sources and documentation links in the Jira ticket, including staging documentation when the live docs don't exist yet. Start there, and take any gaps straight to a product liaison.|Not quite. Your starting point is the Jira ticket: product intake puts the brief, sources and documentation links there, including staging documentation when the live docs don't exist yet.">
+ <p><b>You've just been assigned a new ILT update. The feature's documentation isn't live yet. Where do you start?</b></p>
+ <button class="opt">Wait until the documentation goes live</button>
+ <button class="opt">Open the Jira ticket: the brief, sources and documentation links are there, including staging documentation</button>
+ <button class="opt">Search the product yourself and work it out from scratch</button>
+</div>
+<div class="q" data-a="2" data-f="Right. A flag makes the delay visible, but the work is still yours. Reach out to the SME directly and follow it through.|Not quite. A flag makes the delay visible, but it doesn't hand the work off. Reach out to the SME directly: something may be holding the review up.">
+ <p><b>Your script has been in review for longer than the agreed turnaround. You've flagged the ticket. What now?</b></p>
+ <button class="opt">You're done. The flag tells everyone it's not your problem</button>
+ <button class="opt">Wait for the SME to notice the flag</button>
+ <button class="opt">Reach out to the SME directly to ask whether anything is holding the review up, and keep following it through</button>
+</div>`},
+
+{l:3,t:"The daily rhythm",h:`
+<div class="kick">Lesson 3 · Small, finished, sent</div>
+<h2>Whatever you finished today goes for review today</h2>
+<p>This is the single biggest habit change. You don't wait for the module. You don't wait for Friday. When Lesson 1 is done, Lesson 1 goes out, and you carry on with Lesson 2.</p>
+<ol class="steps">
+ <li><div><b>Look at what's finished</b>A storyboard, a script, one lesson, a prototype, a quiz. "Finished" means a reviewer can react to it, not that it's perfect.</div></li>
+ <li><div><b>Send it before you log off</b>Move your Jira ticket to Ready for review and @mention the reviewer in a comment saying what to look at and by when.</div></li>
+ <li><div><b>Say what's not finished</b>In standup or the ticket, one line: "Lesson 2 script is halfway, sending tomorrow."</div></li>
+ <li><div><b>Keep building</b>Don't wait for feedback. Start the next piece. When feedback lands, fold it in.</div></li>
+ <li><div><b>Follow your reviews through</b>If a review sits too long, reach out to the SME directly. It's still your work until it's approved. Lesson 4 covers how.</div></li>
+</ol>
+<div class="panel"><b>What "ready for review" means on our team</b>
+<ul><li>A whole unit: a full lesson, storyboard, script or working prototype — not half of one.</li><li>Rough is fine. Placeholder images, temp audio, draft wording are all fine if you say so.</li><li>It comes with a review request that names what to check.</li></ul></div>`},
+
+{l:3,t:"Send or hold?",h:`
+<div class="kick">Lesson 3 · Practice</div>
+<h2>It's 4:30 p.m. What goes for review?</h2>
+<p>Read each situation and choose what you'd do: send it for review today, or hold it.</p>
+<div class="sort" id="sort">${sortItems.map((s,i)=>`<div class="it" data-i="${i}"><div>${s.t}</div><div class="bt"><button data-c="send">Send today</button><button data-c="hold">Hold</button></div><div class="why"></div></div>`).join("")}</div>
+<p class="note" id="sortsum"></p>`},
+
+{l:4,t:"The loop in Jira",h:`
+<div class="kick">Lesson 4 · The review loop in Jira</div>
+<h2>One ticket, one owner, one clear status</h2>
+<p>Umbrella tickets like <b>[ILT] Agentic Studio updates</b> cover several pieces of content and several people, so nobody can tell from the board who's blocked on what. We're breaking them into smaller child tickets. Each one is a specific piece of content with one owner, so it moves across the board on its own.</p>
+<div class="umb">
+ <div class="par"><span class="k">CUSTORG-698 · umbrella</span>[ILT] Agentic Studio updates: V2 conversational flow</div>
+ <div class="kids">${[["CUSTORG-751","Lesson 1: Conversational flow","You"],["CUSTORG-752","Lesson 2: Testing the flow","You"],["CUSTORG-753","Hands-on lab","Technical Trainer"]].map(x=>`<div><span class="k">${x[0]}</span>${x[1]}<small>Owner: ${x[2]}</small></div>`).join("")}</div>
+</div>
+<p>Try it. You own Lesson 1 under the Agentic Studio V2 umbrella. Work it across the board.</p>
+<div class="ctl"><span id="jact" style="display:flex;flex-wrap:wrap;gap:8px"></span><span class="clock" id="jclock">Monday</span></div>
+<div class="log" id="jlog"></div>
+<div class="board" id="board"></div>
+<h3 style="margin-top:26px">What each column means for you</h3>
+<div class="colsx">
+ <div><b>To Do</b>Assigned to you, not started.</div>
+ <div><b>In Progress</b>You're building it. Questions for the SME go in the ticket as a comment with an @mention.</div>
+ <div><b>Ready for review</b>Done enough for a reviewer to react to. @mention the reviewer with what to check and by when, then start your next ticket.</div>
+ <div><b>Ready for Upload</b>Must-fixes are done and the reviewer has approved. Ready to publish to the LMS.</div>
+ <div><b>Product Dependencies</b>You can't finish because of the product: the feature isn't released, the UI is still changing, or you need information from product. A slow review is not a product dependency. Flag it where it is.</div>
+</div>
+<p class="note" style="margin-top:14px">Ticket numbers, names and the two-business-day turnaround are examples.</p>`},
+
+{l:4,t:"Scenario: waiting",h:`
+<div class="kick">Lesson 4 · Scenario</div>
+<h2>Thursday morning, still no feedback</h2>
+<div class="scn" id="scn"></div>`},
+
+{l:5,t:"Who, what, when",h:`
+<div class="kick">Lesson 5 · Communicate like it's agile</div>
+<h2>Our communication commitments</h2>
+<p>Agile development runs on communication. These are the commitments we're making to each other. None of them wait for a meeting.</p>
+<table class="cm"><thead><tr><th>When this happens</th><th>Do this</th><th>With whom</th><th>How soon</th></tr></thead><tbody>
+${[["You have a question about the product or a training's goal","Ask, and put the question in your Jira ticket with an @mention","A product liaison","Right away"],
+["You've finished something a reviewer can react to","Move the ticket to Ready for review and @mention the reviewer with what to check and by when","Your reviewer","Same day"],
+["A review has been sitting too long","Reach out to the SME directly to ask if anything is holding it up, flag the ticket, raise it at standup, and follow it through","The SME, then the team","As soon as it passes the turnaround"],
+["Anything is blocking you","Report it, with what you need to get unblocked","Luke","Right away"],
+["Every working day","Standup: what I sent, what I'm building, what I'm waiting on","The team","Daily"]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}
+</tbody></table>
+<div class="callout"><b>A blocker is anything that stops or slows your work.</b> No product access or environment, an unclear training goal, waiting on answers or reviews, competing priorities, tool or Jira problems. Report it to Luke as soon as you notice it. Don't wait for standup, and don't wait to see if it sorts itself out. Raising a blocker early is part of the job.</div>`},
+
+{l:5,t:"Asking for review",h:`
+<div class="kick">Lesson 5 · Communicate like it's agile</div>
+<h2>A good review request does half the reviewer's work</h2>
+<p>Short loops only work if each handoff is clear. Which of these gets the faster, more useful review?</p>
+<div class="vs" id="vs">
+ <button data-ok="0">"Hi! Lesson 1 is ready, have a look when you get a chance. Thanks!"</button>
+ <button data-ok="1">"Lesson 1 storyboard (12 screens) is in CUSTORG-751. Please check: technical accuracy on screens 4–7, and whether the lab steps match the current UI. Screens 9–10 have placeholder graphics, so skip visuals there. Could I have comments by end of day Wednesday?"</button>
+</div>
+<div id="vsfb"></div>
+<div class="panel" style="margin-top:18px"><b>Every review request includes</b>
+<ul><li><b>What</b> it is and where it lives (an @mention comment on the Jira ticket, plus the file link).</li><li><b>Focus</b>: the two or three things you need checked.</li><li><b>Ignore</b>: what's deliberately rough.</li><li><b>When</b>: the date, based on the turnaround your team agreed.</li></ul></div>`},
+
+{l:5,t:"Giving feedback",h:`
+<div class="kick">Lesson 5 · Communicate like it's agile</div>
+<h2>Reviewers: fast and prioritized beats thorough and late</h2>
+<p>When you review, you're on the critical path. Tag each comment so the designer knows what blocks release and what's a nice-to-have.</p>
+<div class="mscw">
+ <div><b>Must fix</b><p class="note" style="margin:6px 0 0">Wrong, unsafe or blocks learning. "Step 3 uses a menu that no longer exists in the product."</p></div>
+ <div><b>Should fix</b><p class="note" style="margin:6px 0 0">Clearly better, fix this round if you can. "This example would land better with a partner use case."</p></div>
+ <div><b>Could fix</b><p class="note" style="margin:6px 0 0">Preference or polish. Fine to leave. "I'd shorten this heading."</p></div>
+</div>
+<h3>Keep the team talking</h3>
+<ol class="steps">
+ <li><div><b>Standup: three lines</b>What I sent for review yesterday. What I'm building today. What I'm waiting on.</div></li>
+ <li><div><b>Can't make the deadline? Say so early</b>"I can review screens 1–6 today and the rest Thursday" beats silence.</div></li>
+ <li><div><b>Disagree in the ticket, then talk</b>If a comment thread goes past two rounds, take it to a 10-minute call and write the decision back in Jira.</div></li>
+ <li><div><b>Close the loop</b>Designers reply to each must-fix with what changed. Reviewers don't re-review what they didn't flag.</div></li>
+</ol>`},
+
+{l:5,t:"Your blockers",h:`
+<div class="kick">Lesson 5 · Reflect</div>
+<h2>What does this mean for you?</h2>
+<p>Take two minutes. This isn't graded, and nothing you type here is sent to anyone.</p>
+<div class="refl">
+ <div><label for="r1">What will you do differently starting this week?</label><textarea id="r1"></textarea></div>
+ <div><label for="r2">What blockers do you have right now?</label><small>Access to the product or environments, unclear training goals, waiting on answers or reviews, workload or priorities, tools or Jira.</small><textarea id="r2"></textarea></div>
+ <div><label for="r3">What question do you need to take to a product liaison?</label><textarea id="r3"></textarea></div>
+</div>
+<div class="ctl"><button id="rcopy">Copy my notes</button><span class="note" id="rmsg"></span></div>
+<div class="callout"><b>If you wrote down a blocker, report it to Luke today.</b> Paste your notes into a message to him, or bring them to your next conversation, whichever comes first.</div>`},
+
+{l:6,t:"Final quiz",h:`
+<div class="kick">Final quiz</div>
+<h2>Ten questions. You need 80% to pass.</h2>
+<p class="note">Answer every question, then submit. You can retake it.</p>
+<form id="qz">${quiz.map((q,i)=>`<fieldset class="q" style="border:0;padding:0"><legend><b>${i+1}. ${q.q}</b></legend>${q.o.map((o,j)=>`<label class="opt" style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer" id="l${i}_${j}"><input type="radio" name="q${i}" value="${j}" style="width:20px;height:20px;margin-top:2px;flex:none">${o}</label>`).join("")}</fieldset>`).join("")}
+<button class="pri" type="submit">Submit answers</button></form>
+<div id="qres" style="margin-top:20px"></div>`},
+
+{l:7,t:"Done",h:`
+<div class="kick">Course complete</div>
+<div id="donehead"></div>
+<h3 style="margin-top:28px">Your daily checklist</h3>
+<div class="cheat">
+ <div><b>Product or goal question?</b><br>Go to a product liaison right away, and put it in your ticket with an @mention.</div>
+ <div><b>Blocked?</b><br>Tell Luke right away. Don't wait for standup.</div>
+ <div><b>Before you log off</b><br>Anything done enough goes to Ready for review, with an @mention naming what to check and by when.</div>
+ <div><b>Standup</b><br>Sent yesterday · building today · waiting on.</div>
+ <div><b>Review sitting too long?</b><br>Reach out to the SME directly, flag the ticket, raise it at standup. It's still your work, so follow it through.</div>
+ <div><b>When reviewing</b><br>Meet the turnaround or say early when you can't. Tag must, should, could.</div>
+ <div><b>Feedback landed</b><br>Remove the flag, fix the must-fixes, reply in the ticket with what changed. Approved work goes to Ready for Upload.</div>
+ <div><b>Remember</b><br>Version one is an approximation. Rough and early beats polished and late.</div>
+</div>`}
+];
+const lessons=["Welcome","Why we're changing","Our process, end to end","Small, finished, sent","The review loop in Jira","Communicate like it's agile","Final quiz","Complete"];
+
+/* ---------- state ---------- */
+let cur=0,seen=new Set([0]),passed=false,best=0;
+const $=s=>document.querySelector(s);
+
+S.init();
+$("#mode").textContent=S.api?"Connected to LMS":"Web preview · tracking turns on in the LMS";
+try{const sd=S.get("cmi.suspend_data");if(sd){const d=JSON.parse(sd);seen=new Set(d.s||[0]);passed=!!d.p;best=d.b||0}
+ const loc=parseInt(S.get("cmi.core.lesson_location"),10);if(loc>=0&&loc<P.length)cur=loc}catch(e){}
+
+function save(){S.set("cmi.core.lesson_location",cur);S.set("cmi.suspend_data",JSON.stringify({s:[...seen],p:passed,b:best}));S.commit()}
+
+function nav(){
+  $("#nav").innerHTML=lessons.map((n,i)=>{const pg=P.findIndex(p=>p.l===i);const pgs=P.map((p,k)=>p.l===i?k:-1).filter(k=>k>=0);
+    const done=i===6?passed:pgs.every(k=>seen.has(k));const on=P[cur].l===i;
+    return `<button data-g="${pg}" class="${on?"on":""} ${done?"done":""}"><b>${done?"✓":i===0?"·":i}</b><span>${n}</span></button>`}).join("");
+  const pct=Math.round((seen.size/P.length)*100);$("#bar").style.width=pct+"%";$("#pct").textContent=pct+"% complete";
+}
+function go(i){
+  if(i<0||i>=P.length)return;
+  if(P[i].l===7&&!passed){i=P.findIndex(p=>p.l===6)}
+  cur=i;seen.add(i);const pg=P[i];$("#page").innerHTML=pg.h;
+  $("#back").disabled=i===0;
+  const last=i===P.length-1, quizPg=pg.l===6;
+  $("#next").disabled=last||(quizPg&&!passed);
+  $("#next").textContent=quizPg&&!passed?"Pass the quiz to finish":"Next";
+  $("#where").textContent=`Screen ${i+1} of ${P.length}`;
+  (hooks[pg.t]||(()=>{}))();nav();save();
+  window.scrollTo(0,0);
+}
+
+/* ---------- interactions ---------- */
+const hooks={};
+
+hooks["Waterfall vs SAM"]=()=>{
+  const Pr=["Release 1","Release 2","Release 3","Release 4"],W=["Waiting for product","Waiting for product","Analyze + build all","Review all"],Sm=["L1 · review","L2 · review","L3 · review","Beta · review"];
+  const row=(a,n,f)=>a.map((w,i)=>`<div class="${i<n?f(i):"fx"}" style="opacity:${i<n?1:.35}">${w}</div>`).join("");
+  const draw=n=>{
+    $("#tp").innerHTML=row(Pr,n,()=>"pr");
+    $("#tw").innerHTML=row(W,n,i=>i<2?"late":i===3?"rv":"wf");
+    $("#ts").innerHTML=row(Sm,n,()=>"rv");
+    $("#wk").textContent=n===0?"":n<4?`After release ${n}: ADDIE has delivered nothing yet. SAM has ${n} reviewed lesson${n>1?"s":""} matched to the product.`:"Release 4 is out. ADDIE is only now reviewing, and product has already moved on. SAM kept pace the whole way.";};
+  draw(0);let t;
+  $("#play").onclick=()=>{clearInterval(t);let n=0;draw(0);t=setInterval(()=>{n++;draw(n);if(n>=4)clearInterval(t)},900)};
+};
+hooks["The SAM phases"]=()=>{const show=i=>{document.querySelectorAll("#ph button").forEach((b,k)=>b.classList.toggle("on",k===i));
+  $("#phx").innerHTML=`<b>${phases[i].n}</b><ul>${phases[i].b.map(x=>`<li>${x}</li>`).join("")}</ul>`};
+  $("#ph").onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.p)};show(0)};
+
+const practice=()=>{document.querySelectorAll(".q[data-a]").forEach(q=>{const a=+q.dataset.a,[g,bd]=q.dataset.f.split("|");
+  q.querySelectorAll(".opt").forEach((o,i)=>o.onclick=()=>{q.querySelectorAll(".opt").forEach((x,k)=>{x.classList.remove("right","wrong");if(k===a)x.classList.add("right")});
+    if(i!==a)o.classList.add("wrong");let f=q.querySelector(".fb");if(!f){f=document.createElement("div");q.appendChild(f)}f.className="fb "+(i===a?"good":"bad");f.textContent=i===a?g:bd})})};
+hooks["Check yourself"]=practice;
+
+hooks["Send or hold?"]=()=>{const done={};
+  $("#sort").onclick=e=>{const b=e.target.closest("button");if(!b)return;const it=b.closest(".it"),i=+it.dataset.i,s=sortItems[i],ok=b.dataset.c===s.a;
+    it.querySelectorAll("button").forEach(x=>{x.classList.remove("opt","right","wrong");x.classList.add("opt");if(x.dataset.c===s.a)x.classList.add("right")});
+    if(!ok)b.classList.add("wrong");const w=it.querySelector(".why");w.className="why fb "+(ok?"good":"bad");w.textContent=(ok?"Yes. ":"Not this time. ")+s.w;done[i]=ok;
+    const n=Object.keys(done).length;if(n===sortItems.length)$("#sortsum").textContent=`You matched ${Object.values(done).filter(Boolean).length} of ${sortItems.length}. The pattern: a whole unit that a reviewer can react to goes today, even if it's rough.`}};
+
+hooks["The loop in Jira"]=()=>{
+  const days=["Monday","Tuesday","Wednesday","Thursday","Friday"],C=["To Do","In Progress","Ready for review","Ready for Upload","Product Dependencies"];
+  let d,sent,T,me;
+  const reset=()=>{d=0;sent=-1;T=[{k:"CUSTORG-751",t:"[ILT] Agentic Studio V2 · Lesson 1: Conversational flow",who:"You",c:1,tags:[],flag:false},
+    {k:"CUSTORG-752",t:"[ILT] Agentic Studio V2 · Lesson 2: Testing the flow",who:"You",c:0,tags:[],flag:false},
+    {k:"CUSTORG-753",t:"[ILT] Agentic Studio V2 · Hands-on lab",who:"TT",c:1,tags:[],flag:false}];me=T[0]};
+  const card=x=>{const tg=[...x.tags];if(x===me&&x.c===2)tg.push(`${d-sent} business day${d-sent===1?"":"s"} in review`);if(x.flag)tg.push("Flagged");
+    return `<div class="card ${x.flag?"flag":""} ${x===me?"me":""}">${x.t}<br><span class="ep">CUSTORG-698</span><br>${tg.map(t=>`<span class="tag ${t==="Flagged"||/^[3-9] business/.test(t)?"r":""}">${t}</span>`).join(" ")}<div class="row"><span class="k">${x.k}</span><span class="av ${x.who==="You"?"me":""}">${x.who==="You"?"YOU":x.who}</span></div></div>`};
+  const A={
+   start:["<b>Monday, 10 a.m.</b> You're building Lesson 1 and hit a question: does Agentic Studio V2 still use the same intent setup screen as V1? The answer changes three of your screens. Where do you ask?",[["tag","Comment on CUSTORG-751 and @mention the SME"],["dm","Send the SME a direct message"]]],
+   dm:[`<div class="fb bad">A direct message gets an answer to you alone, and then it's lost. Whoever builds Lesson 2 or the lab will ask the same thing again, and your reviewer can't see why those three screens changed. A quick chat nudge is fine, but the question itself belongs in the ticket.</div>`,[["tag","Ask in the ticket instead"]]],
+   tag:[`<div class="fb good">Right. The question lives with the work, everyone on the umbrella can see it, and the answer is on record for review.</div>Your comment on CUSTORG-751:<pre>@Jordan (Product SME) Question on CUSTORG-751: does Agentic Studio V2 still use the V1 intent setup screen? It affects screens 5–7 of Lesson 1. I'm building the rest in the meantime and will update those screens when I hear from you.</pre>Jordan answered in the ticket at 1 p.m. By 4 p.m. Lesson 1 is done enough to review.`,[["send","Move CUSTORG-751 to Ready for review"]]],
+   send:[`<b>Monday, 4 p.m.</b> You moved CUSTORG-751 to Ready for review and @mentioned the reviewer with what to check and by when:<pre>@Jordan (Product SME) CUSTORG-751 Lesson 1 is ready for review (14 screens). Please check technical accuracy on screens 5–9 against V2. Screens 11–12 have placeholder graphics, so skip visuals there. Comments by end of day Wednesday, please.</pre>Then you pulled your next ticket, CUSTORG-752, into In Progress. You don't wait.`,[["day","Next business day"]]],
+   flag:[`<b>You reached out and flagged it.</b> First, a direct message to Jordan, pointing to the ticket:<pre>Hi Jordan, checking in on CUSTORG-751 (Lesson 1, Agentic Studio V2). It's been in review since Monday. Is anything holding it up, or is there something I can clarify? I need screens 5–9 checked to build Lesson 2 the same way.</pre>Then you added a flag to the ticket with the same note, so the card shows as blocked to everyone looking at the board, including Luke, and raised it at standup. A flag makes the delay visible. It doesn't hand the work off. It's still yours, so you keep following up until feedback arrives.`,[["day2","Next business day"]]],
+   day2:[`<b>Friday.</b> Jordan's feedback arrived in the ticket, tagged must, should and could fix. You removed the flag and moved CUSTORG-751 back to In Progress to make the fixes.`,[["fix","Fix, reply in the ticket and get approval"]]],
+   fix:[`<div class="fb good">You replied to each must-fix with what changed, Jordan approved, and CUSTORG-751 moved to Ready for Upload. That's the whole loop: ask in the ticket, send when it's done enough, keep building, and follow a stalled review through yourself.</div>`,[["reset","Start over"]]]
+  };
+  const run=k=>{
+    if(k==="reset"){reset();k="start"}
+    if(k==="tag")me.tags=["Question for SME"];
+    if(k==="send"){me.c=2;me.tags=["Reviewer: Jordan"];T[1].c=1;sent=d}
+    let msg,acts;
+    if(k==="day"){d++;const w=d-sent;
+      if(w<=2){msg=`<b>${days[d]}.</b> No feedback yet. That's within the agreed two-business-day turnaround, so keep building Lesson 2.`;acts=[["day","Next business day"]]}
+      else{msg=`<b>${days[d]}.</b> Three business days in review, no feedback. You're past the turnaround. Something may be holding the review up, and it's up to you to find out.`;acts=[["flag","Message Jordan directly and flag CUSTORG-751"]]}}
+    else{if(k==="flag")me.flag=true;
+      if(k==="day2"){d++;me.flag=false;me.c=1;me.tags=["2 must-fix","1 should-fix"]}
+      if(k==="fix"){me.c=3;me.tags=["Approved"]}
+      [msg,acts]=A[k]}
+    $("#jclock").textContent=days[d];$("#jlog").innerHTML=msg;
+    $("#jact").innerHTML=acts.map((a,i)=>`<button data-a="${a[0]}" class="${i===0?"pri":""}">${a[1]}</button>`).join("");
+    $("#board").innerHTML=C.map((c,i)=>{const cs=T.filter(x=>x.c===i);return `<div class="col"><h4>${c} ${cs.length}</h4><div style="display:grid;gap:8px">${cs.map(card).join("")}</div></div>`}).join("");
+  };
+  $("#jact").onclick=e=>{const b=e.target.closest("button");if(b)run(b.dataset.a)};
+  reset();run("start");
+};
+
+hooks["Scenario: waiting"]=()=>{
+  const N={
+   s:{t:"You sent Lesson 1 to your SME reviewer on Monday. Your team's turnaround is two business days. It's Thursday morning: no comments, no reply. Lesson 2 is nearly done and builds on Lesson 1's lab pattern. What do you do first?",
+      o:[["Keep quiet and wait. The SME is busy with a product launch.","w1"],["Reach out to the SME directly to ask what's holding it up, flag the ticket, and say it at standup.","g1"],["Finish Lesson 2 and send both together next week.","w2"]]},
+   w1:{t:"Silence is the most expensive choice. Nobody else knows you're blocked, so nobody can help. By the time feedback comes, Lesson 2 may have copied a mistake from Lesson 1. Try again.",o:[["Go back","s"]]},
+   w2:{t:"That's the waterfall habit coming back. You'd be batching two lessons into one bigger, slower review, and anything wrong in Lesson 1's lab pattern is now in Lesson 2 too. Try again.",o:[["Go back","s"]]},
+   g1:{t:"Good. At standup Luke hears it. An hour later the SME replies: \"Sorry, launch week. I can do screens 4–7 today. Can someone else check the rest?\" What now?",
+      o:[["Take it. Ask Luke to line up a peer to cover screens 1–3 and 8–12.","g2"],["Insist the SME reviews everything, even if it takes another week.","w3"]]},
+   w3:{t:"The SME already gave you the critical part: technical accuracy. Holding the rest for a week to keep one reviewer stalls everything. Splitting the review is the agile move. Try again.",o:[["Go back","g1"]]},
+   g2:{t:"You got the technical review that matters, a peer covered the rest, and Lesson 2 still went out on time. Last step: you and the SME disagree about one comment, and it's gone three rounds in Jira.",
+      o:[["Keep replying in the ticket until one of you gives in.","w4"],["Book a 10-minute call, decide, and write the decision back in the ticket.","g3"]]},
+   w4:{t:"Long comment threads burn days. After two rounds, talk.",o:[["Go back","g2"]]},
+   g3:{t:"That's the full loop: you flagged early, split the review, kept building, and settled a disagreement in minutes instead of days. You're done with this scenario.",o:[]}
+  };
+  const show=k=>{const n=N[k],good=k[0]==="g",bad=k[0]==="w";
+    $("#scn").innerHTML=`<div class="say ${good?"fb good":bad?"fb bad":""}">${n.t}</div>${n.o.map(o=>`<button class="opt" data-k="${o[1]}" style="display:block;width:100%;text-align:left;margin:8px 0">${o[0]}</button>`).join("")}`};
+  $("#scn").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};show("s")};
+
+hooks["Asking for review"]=()=>{$("#vs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const ok=b.dataset.ok==="1";
+  document.querySelectorAll("#vs button").forEach(x=>{x.classList.add("opt");x.classList.toggle("right",x.dataset.ok==="1");x.classList.toggle("wrong",x===b&&!ok)});
+  $("#vsfb").innerHTML=`<div class="fb ${ok?"good":"bad"}">${ok?"Yes.":"The second one."} It tells the reviewer what it is, where it is, what to check, what to ignore and when it's needed. The first gets read "when they get a chance", which in launch week means never.</div>`}};
+
+hooks["Final quiz"]=()=>{
+  $("#qz").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const ans=quiz.map((q,i)=>f.get("q"+i));if(ans.some(a=>a===null)){$("#qres").innerHTML=`<div class="fb bad">Answer all ${quiz.length} questions first. ${ans.filter(a=>a===null).length} left.</div>`;return}
+    let c=0;quiz.forEach((q,i)=>{const a=+ans[i];if(a===q.a)c++;q.o.forEach((_,j)=>{const l=$(`#l${i}_${j}`);l.classList.remove("right","wrong");if(j===q.a)l.classList.add("right");else if(j===a)l.classList.add("wrong")})});
+    const sc=Math.round(c/quiz.length*100);best=Math.max(best,sc);const ok=sc>=80;if(ok)passed=true;
+    S.set("cmi.core.score.min",0);S.set("cmi.core.score.max",100);S.set("cmi.core.score.raw",best);
+    S.set("cmi.core.lesson_status",passed?"passed":"failed");save();
+    $("#qres").innerHTML=`<div class="fb ${ok?"good":"bad"}"><div class="score">${sc}%</div>${c} of ${quiz.length} correct. ${ok?"You passed. Press Next to finish.":"You need 80% (8 of 10). Correct answers are highlighted. Change your answers and submit again."}</div>`;
+    $("#next").disabled=!passed;$("#next").textContent=passed?"Next":"Pass the quiz to finish";nav();$("#qres").scrollIntoView({block:"center"})}};
+
+hooks["Done"]=()=>{$("#donehead").innerHTML=`<h2>Nice work. Your score: ${best}%</h2><p class="lead">Starting today: finish small, send daily, and never wait in silence.</p>`;S.set("cmi.core.lesson_status","passed");save()};
+
+const flow=[
+ {n:"Product intake",w:"Product lead and liaisons",b:["They track what's coming up and what's changing in the product.","They review our existing learning to find gaps and what needs updating.","They create the briefs and sources we start from, and put the documentation links in the Jira ticket.","Where live documentation doesn't exist yet, they give us staging documentation."]},
+ {n:"Prioritize and plan",w:"Program manager and product lead",b:["Sorts the work into projects.","Sets priority and timeline."]},
+ {n:"Review and assign",w:"Luke",b:["Reviews the plan and adjusts it as needed.","Assigns each project to someone on the team: an ILT, a webinar, an eLearning, whatever the learning project is."]},
+ {n:"Plan your capacity",w:"You",y:1,b:["Pick up your assigned projects.","In Jira's capacity planner, fill in your capacity: the courses you're assigned to teach, any PTO, and other time away from building.","Teaching time still counts. Capacity planning is how it's accounted for."]},
+ {n:"Build and review",w:"You, with SMEs",y:1,b:["Send each milestone for review as soon as it's done: a script, a storyboard, a lesson finished in Rise.","Questions go to a product liaison right away, in the ticket with an @mention.","If a review sits too long, reach out to the SME directly. Something may be holding it up. A flag makes the delay visible, but it doesn't hand the work off. It's still your work, so follow it through."]},
+ {n:"Ready for upload",w:"You",y:1,b:["Once review and approval are done, follow the upload process for the asset type.","eLearning and ILT materials still go to the LMS administrator, with a completed go-live doc.","Additional assets going into Sitecore Advantage continue to be handled by the product team.","Upload details for each asset type are still being defined. More to come."]},
+ {n:"Live for learners",w:"Learners",b:["The learning goes live where it belongs: the Sitecore Advantage app, or the LMS for traditional learning experiences.","When the next round of product updates comes, courses come back through intake for updates, and the cycle starts again."]}
+];
+hooks["Our process"]=()=>{const show=i=>{document.querySelectorAll("#flow button").forEach((b,k)=>b.classList.toggle("on",k===i));
+  $("#flowx").innerHTML=`<b>${i+1}. ${flow[i].n}</b> · ${flow[i].w}<ul>${flow[i].b.map(x=>`<li>${x}</li>`).join("")}</ul>`};
+  $("#flow").innerHTML=flow.map((s,i)=>`<button class="${s.y?"you":""}" data-i="${i}"><b>${s.n}</b><span class="who">${s.w}</span></button>`).join("");
+  $("#flow").onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};show(0)};
+hooks["Process check"]=practice;
+const notes={r1:"",r2:"",r3:""};
+hooks["Your blockers"]=()=>{["r1","r2","r3"].forEach(k=>{const el=$("#"+k);el.value=notes[k];el.oninput=()=>notes[k]=el.value});
+  $("#rcopy").onclick=async()=>{const t=`What I'll do differently:\n${notes.r1||"-"}\n\nMy blockers right now:\n${notes.r2||"-"}\n\nQuestion for a product liaison:\n${notes.r3||"-"}`;
+    try{await navigator.clipboard.writeText(t);$("#rmsg").textContent="Copied. Paste it into a message to Luke."}catch(e){$("#rmsg").textContent="Your browser blocked copying. Select the text and copy it yourself."}}};
+
+/* ---------- wiring ---------- */
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)go(+b.dataset.g)};
+$("#back").onclick=()=>go(cur-1);$("#next").onclick=()=>go(cur+1);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"&&!$("#next").disabled)go(cur+1);if(e.key==="ArrowLeft"&&cur>0)go(cur-1)});
+window.addEventListener("beforeunload",()=>{save();S.finish()});
+go(cur);
+}
+</script>
+</body>
+</html>

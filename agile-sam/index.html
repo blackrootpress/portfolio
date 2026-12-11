@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agile Content Development with SAM · Luke Allis</title>
+<meta name="description" content="Case study: a 20-minute interactive eLearning course that moves a team of technical trainers and learning experience designers from waterfall (ADDIE) to agile content development with SAM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.back{display:inline-block;margin-top:clamp(36px,6vw,56px);font-family:var(--mono);font-size:14px;color:var(--sand);text-decoration:none}
+.back:hover{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.hero{padding-top:clamp(28px,5vw,48px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--paper);border-bottom:1px dashed var(--muted);margin:0;padding:0;list-style:none}
+.facts li{padding:16px 16px 14px 0;font-size:14.5px;color:var(--sand)}
+.facts b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--umber);margin-bottom:4px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:34px}
+.counts div{background:var(--bark);border:1px dashed var(--muted);padding:16px 18px}
+.counts b{display:block;font-family:var(--mono);font-size:30px;font-weight:400;color:var(--umber);line-height:1.1}
+.counts span{font-size:14px;color:var(--sand)}
+.prose>*{max-width:680px}
+.prose p{color:var(--sand)}
+.gaps{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--paper);max-width:760px}
+.gaps li{display:grid;grid-template-columns:180px 1fr;gap:24px;padding:16px 0;border-bottom:1px dashed var(--muted);font-size:15px;color:var(--sand)}
+.gaps b{font-family:var(--mono);font-weight:400;color:var(--umber);text-transform:uppercase;font-size:13px;letter-spacing:.08em}
+.demo{border:2px solid var(--paper);box-shadow:6px 6px 0 #000;background:#fff}
+.demo iframe{display:block;width:100%;height:min(820px,90vh);border:0}
+.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--bark);border-bottom:2px solid var(--paper);font-family:var(--mono);font-size:13px;color:var(--sand)}
+.demo-bar a{color:var(--umber);font-weight:700}
+.arc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--paper)}
+.arc li{padding:20px 18px 18px 0;border-bottom:1px dashed var(--muted)}
+.arc .n{display:block;font-family:var(--mono);color:var(--umber);font-size:13px;margin-bottom:6px}
+.arc p{font-size:14px;color:var(--sand);line-height:1.6;margin:8px 0 0}
+.decisions{list-style:none;margin:0;padding:0;border-top:2px solid var(--paper)}
+.decisions li{display:grid;grid-template-columns:220px 1fr;gap:28px;padding:22px 0;border-bottom:1px dashed var(--muted)}
+.decisions .why{display:block;margin-top:6px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--moss)}
+.decisions p{margin:0;font-size:15px;color:var(--sand);line-height:1.65}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.gallery figure{margin:0}
+.gallery a{display:block;border:2px solid var(--paper);box-shadow:5px 5px 0 #000;transition:transform .15s}
+.gallery a:hover,.gallery a:focus-visible{transform:translate(-2px,-2px);outline:none}
+.gallery img{display:block;width:100%;height:auto}
+.gallery figcaption{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--sand);line-height:1.5}
+.gallery figcaption b{color:var(--umber);font-weight:400}
+.next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
+@media (max-width:640px){.decisions li,.gaps li{grid-template-columns:1fr;gap:8px}.demo iframe{height:80vh}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="mark" href="../">Luke Allis<span>.</span></a>
+      <ul>
+        <li><a href="../#work">Work</a></li>
+        <li><a href="../#experience">Experience</a></li>
+        <li><a href="../#about">About</a></li>
+        <li><a href="../#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <a class="back" href="../#work">← All work</a>
+  </div>
+
+  <div class="wrap hero">
+    <p class="kicker">Case study · eLearning · Team enablement</p>
+    <h1>Agile content development <span>with SAM.</span></h1>
+    <p class="lede">A 20-minute interactive course that moves a global team of technical trainers and learning experience designers from waterfall development to building alongside a fast-moving product.</p>
+    <ul class="facts">
+      <li><b>Audience</b>Technical trainers, learning experience designers &amp; SMEs</li>
+      <li><b>My role</b>Needs analysis, instructional design &amp; direction, AI-assisted build</li>
+      <li><b>Format</b>Self-paced eLearning, packaged for the LMS (SCORM 1.2)</li>
+      <li><b>Outcome</b>A shared process, shared habits and a place to surface blockers</li>
+    </ul>
+    <div class="counts">
+      <div><b>~20</b><span>minutes, start to finish</span></div>
+      <div><b>5</b><span>short lessons plus a reflection</span></div>
+      <div><b>10</b><span>interactions, practice checks and scenarios</span></div>
+      <div><b>10</b><span>question scored quiz, 80% to pass</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap prose">
+      <p class="kicker">The problem</p>
+      <h2>Our training was always a release behind</h2>
+      <p>For years my team built content the waterfall way. We waited for product to finish a release, analyzed it, built the whole course, and sent everything for review at the end. That worked when the product changed slowly.</p>
+      <p>SitecoreAI doesn't change slowly. With releases landing continuously, waiting for a finished product meant our learners got training after they needed it, and courses were outdated almost as soon as they shipped. We reorganized around the Successive Approximation Model (SAM): product partners now run intake, write briefs and point us to documentation, including staging docs before features go live, and we build in small pieces alongside them.</p>
+      <p>A new process alone wasn't enough. Many of the trainers on my team had become instructional designers on the job, and nobody had practiced working this way. The skill gap was in habits, not theory:</p>
+      <ul class="gaps">
+        <li><b>Sending early</b><span>Holding work until the whole module felt finished, instead of sending each script, storyboard or lesson for review the day it was done.</span></li>
+        <li><b>Asking right away</b><span>Saving product questions until there was a full picture, instead of taking them straight to product partners in the Jira ticket.</span></li>
+        <li><b>Following reviews through</b><span>Flagging a slow review and treating the work as someone else's problem, instead of reaching out to the SME directly.</span></li>
+        <li><b>Surfacing blockers</b><span>Waiting for blockers to sort themselves out instead of reporting them right away.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <p class="kicker">Try it</p>
+      <h2>The full course</h2>
+      <div class="demo">
+        <div class="demo-bar"><span>Agile content development with SAM · interactive</span><a href="course.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+        <iframe src="course.html" title="Agile content development with SAM, interactive course" loading="lazy"></iframe>
+      </div>
+      <p style="margin-top:16px;font-family:var(--mono);font-size:13px;color:var(--muted)">In this public version, colleagues' names are replaced with their roles. Ticket numbers, the sample SME and the review turnaround are illustrative.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Structure</p>
+      <h2>Why, how, habits, practice</h2>
+      <ol class="arc">
+        <li><span class="n">Lesson 1</span><h3>Why we're changing</h3><p>An animation of four product releases shows what waterfall delivers against SAM, then who to go to in product, and SAM's phases.</p></li>
+        <li><span class="n">Lesson 2</span><h3>Our process</h3><p>A seven-step diagram from product intake to live, looping back for the next update, with the learner's steps marked.</p></li>
+        <li><span class="n">Lesson 3</span><h3>Small, finished, sent</h3><p>The daily habit: whatever is done enough goes for review today. Learners sort real situations into send or hold.</p></li>
+        <li><span class="n">Lesson 4</span><h3>The loop in Jira</h3><p>Learners work a ticket across a replica of the team's board, then play a branching scenario about a stalled review.</p></li>
+        <li><span class="n">Lesson 5</span><h3>Communicate</h3><p>Communication commitments, review requests, prioritized feedback, and a reflection on personal blockers.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Design decisions</p>
+      <h2>Why it's built this way</h2>
+      <ol class="decisions">
+        <li><div><h3>Start with the why</h3><span class="why">Motivation · relevance</span></div>
+          <p>Before any process, learners watch four product releases ship while waterfall is still "waiting for product." Seeing the gap is more persuasive than being told to change.</p></li>
+        <li><div><h3>Their board, not a generic one</h3><span class="why">Authentic practice · transfer</span></div>
+          <p>The Jira exercise uses the team's own five columns and shows a large umbrella ticket broken into child tickets with one owner each, so learners practice in the tool they go back to.</p></li>
+        <li><div><h3>Decisions, not definitions</h3><span class="why">Scenario-based learning</span></div>
+          <p>Learners decide whether to send or hold, where to ask a product question, and what to do when a review stalls. Each choice gets feedback that explains the reasoning, including the cost of the waterfall habit.</p></li>
+        <li><div><h3>Communication made explicit</h3><span class="why">Clear expectations</span></div>
+          <p>Agile work runs on communication, so expectations aren't left implied. One table sets out when something happens, what to do, who to go to and how soon, including reporting blockers right away.</p></li>
+        <li><div><h3>Reflection that leads to action</h3><span class="why">Application · psychological safety</span></div>
+          <p>The course closes by asking what each person will do differently and what's blocking them now, with a one-click copy so the notes can go straight to their manager.</p></li>
+        <li><div><h3>Built the way it teaches</h3><span class="why">SAM in practice · rapid iteration</span></div>
+          <p>I built the course with AI-assisted development in short loops: a working draft first, then reviews and revisions in the browser, including real process details, brand colors and stakeholder language, all in one morning.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">Inside the course</p>
+      <h2>Selected screens</h2>
+      <div class="gallery">
+        <figure><a href="shot-welcome.jpg" target="_blank" rel="noopener"><img src="shot-welcome.jpg" alt="Course welcome screen: Finish small. Send daily. Never wait in silence." loading="lazy"></a><figcaption><b>Welcome</b> · The whole message in one line, with outcomes learners can see</figcaption></figure>
+        <figure><a href="shot-why.jpg" target="_blank" rel="noopener"><img src="shot-why.jpg" alt="Animation comparing product releases, ADDIE and SAM" loading="lazy"></a><figcaption><b>Lesson 1</b> · Four releases ship while waterfall is still waiting</figcaption></figure>
+        <figure><a href="shot-process.jpg" target="_blank" rel="noopener"><img src="shot-process.jpg" alt="Seven-step process diagram from product intake to live" loading="lazy"></a><figcaption><b>Lesson 2</b> · The end-to-end process, with the learner's steps marked</figcaption></figure>
+        <figure><a href="shot-jira.jpg" target="_blank" rel="noopener"><img src="shot-jira.jpg" alt="Interactive Jira board with a flagged ticket in Ready for review" loading="lazy"></a><figcaption><b>Lesson 4</b> · A stalled review: reach out, flag it and follow it through</figcaption></figure>
+        <figure><a href="shot-commit.jpg" target="_blank" rel="noopener"><img src="shot-commit.jpg" alt="Table of communication commitments" loading="lazy"></a><figcaption><b>Lesson 5</b> · Who, what and how soon, in one table</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap next">
+      <a class="btn alt" href="../#work">← Back to all work</a>
+      <a class="btn" href="../agent-builder/">Next: SitecoreAI Agent Builder Workshop →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Luke Allis, MBA, PMP</b> · Instructional Design &amp; Learning Programs<br>
+    Portland, Oregon
+  </div>
+</footer>
+
+</body>
+</html>
